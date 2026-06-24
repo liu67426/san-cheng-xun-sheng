@@ -1,0 +1,7 @@
+﻿audio/*
+!audio/*.mp3
+images/*.png
+豆包图片/
+node_modules/
+.DS_Store
+Thumbs.db

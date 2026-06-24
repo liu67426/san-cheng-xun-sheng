@@ -1,0 +1,274 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>方言寻声 · 非遗中国 | 三城纪</title>
+<style>
+:root {
+  --ink-black: #1a1a1a; --ink-dark: #2c2c2c; --ink-gray: #6b6b6b;
+  --paper: #f5f0e8; --paper-light: #faf6ef; --paper-dark: #e8dcc8;
+  --accent-gold: #c9a96e; --accent-gold-light: rgba(201,169,110,.2);
+  --su-gold: #c9a96e; --cd-red: #b83a2a; --gz-blue: #2a5a7a;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px; --radius-xl: 24px;
+  --header-h: 52px;
+  --ease-out-expo: cubic-bezier(.22,1,.36,1);
+  --ease-spring: cubic-bezier(.32,.72,0,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px;-webkit-font-smoothing:antialiased}
+body{font-family:"Noto Serif SC","Source Han Serif SC",serif;background:var(--paper);color:var(--ink-black);line-height:1.8;overflow-x:hidden}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--accent-gold);border-radius:2px}
+
+/* L O A D E R */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--ink-black);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease,visibility .8s ease}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-brush{width:3px;height:0;background:var(--accent-gold);border-radius:2px;animation:brushGrow 1.8s ease-in-out forwards}
+@keyframes brushGrow{0%{height:0}50%{height:100px}100%{height:100px;box-shadow:0 0 30px var(--accent-gold),0 0 60px rgba(201,169,110,.15)}}
+.loader-text{color:var(--paper);font-size:.75rem;letter-spacing:6px;margin-top:20px;opacity:0;animation:fadeUp .8s 1.2s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* F L O A T I N G   N A V */
+.top-bar{position:fixed;top:12px;left:50%;z-index:100;transform:translateX(-50%);height:var(--header-h);display:flex;align-items:center;justify-content:space-between;padding:0 6px;border-radius:40px;background:rgba(245,240,232,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 4px 32px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.6);width:auto;min-width:200px;transition:all .5s var(--ease-spring)}
+.top-bar .logo{font-size:.65rem;letter-spacing:2px;color:var(--ink-gray);padding:0 14px;white-space:nowrap;display:none}
+.section-nav{display:flex;gap:2px;margin:0 auto}
+.section-nav a{display:inline-block;padding:4px 16px;font-size:.6rem;letter-spacing:2px;color:var(--ink-gray);text-decoration:none;border-radius:30px;transition:all .4s var(--ease-out-expo);position:relative}
+.section-nav a:hover{color:var(--ink-black)}
+.section-nav a.active{color:var(--ink-black);background:rgba(201,169,110,.15)}
+.scroll-progress{position:fixed;top:0;left:0;z-index:99;height:2px;background:linear-gradient(90deg,var(--accent-gold),#d4a84b);width:0%;transition:width .1s linear}
+
+/* S E C T I O N   L A Y O U T */
+.section{position:relative;min-height:100vh;padding:120px 24px 80px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.section-inner{max-width:640px;width:100%;position:relative;z-index:2}
+.section-title{text-align:center;margin-bottom:48px}
+.section-title .city-badge{display:inline-block;font-size:.55rem;letter-spacing:4px;padding:4px 16px;border-radius:20px;margin-bottom:16px;background:rgba(201,169,110,.1);color:var(--accent-gold);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.section-title .cn{font-size:clamp(1.6rem,4.5vw,2.4rem);font-weight:300;letter-spacing:8px;color:var(--ink-black)}
+.section-title .en{font-size:.55rem;letter-spacing:8px;color:var(--ink-gray);margin-top:8px;opacity:.6}
+.region-divider{width:32px;height:1px;margin:0 auto 12px;background:var(--accent-gold);opacity:.4}
+
+/* D O U B L E - B E Z E L   C A R D */
+.bezel-outer{background:rgba(0,0,0,.03);padding:2px;border-radius:14px}
+.bezel-inner{background:var(--paper-light);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 20px rgba(0,0,0,.04);overflow:hidden}
+.bezel-inner.no-pad{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 20px rgba(0,0,0,.04)}
+
+/* S C E N E   I M A G E */
+.scene-illus{width:100%;max-width:520px;margin:32px auto 0;aspect-ratio:16/9;border-radius:var(--radius-md);overflow:hidden;opacity:0;transform:translateY(40px) scale(.97);filter:blur(6px);transition:all .9s var(--ease-out-expo)}
+.scene-illus.visible{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+.scene-illus img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease-out-expo)}
+.scene-illus:hover img{transform:scale(1.06)}
+
+/* N A R R A T I O N */
+.narration-text{font-size:clamp(.95rem,2.6vw,1.3rem);line-height:2.4;color:var(--ink-dark);text-align:center;max-width:520px;margin:0 auto;opacity:0;transform:translateY(30px);filter:blur(4px);transition:all .9s var(--ease-out-expo)}
+.narration-text.visible{opacity:1;transform:translateY(0);filter:blur(0)}
+
+/* B U T T O N - I N - B U T T O N */
+.dialect-audio-btn{display:inline-flex;align-items:center;gap:10px;margin-top:28px;padding:6px 6px 6px 24px;border-radius:40px;background:rgba(255,255,255,.4);font-family:inherit;font-size:.75rem;cursor:pointer;transition:all .5s var(--ease-spring);opacity:0;transform:translateY(16px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--su-gold);border:1px solid rgba(201,169,110,.2)}
+.dialect-audio-btn.visible{opacity:1;transform:translateY(0)}
+.dialect-audio-btn:hover{background:rgba(255,255,255,.7);transform:translateY(-2px)}
+.dialect-audio-btn:active{transform:scale(.98)}
+.dialect-audio-btn.playing{background:rgba(201,169,110,.12)}
+.dialect-audio-btn .wave-icon{width:36px;height:36px;border-radius:50%;background:var(--accent-gold);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:2px;flex-shrink:0;transition:all .4s var(--ease-spring)}
+.dialect-audio-btn:hover .wave-icon{transform:scale(1.08)}
+.dialect-audio-btn.playing .wave-icon{background:var(--cd-red)}
+.dialect-audio-btn .wave-icon span{display:block;width:2px;background:currentColor;border-radius:2px;animation:waveAnim .8s ease infinite alternate}
+.dialect-audio-btn .wave-icon span:nth-child(1){height:4px;animation-delay:0s}
+.dialect-audio-btn .wave-icon span:nth-child(2){height:10px;animation-delay:.15s}
+.dialect-audio-btn .wave-icon span:nth-child(3){height:7px;animation-delay:.3s}
+.dialect-audio-btn .wave-icon span:nth-child(4){height:12px;animation-delay:.45s}
+.dialect-audio-btn.paused .wave-icon span{animation-play-state:paused;height:3px}
+@keyframes waveAnim{from{height:3px}to{height:var(--h,10px)}}
+
+/* C H A R   G R I D */
+.char-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;margin-top:32px;opacity:0;transform:translateY(30px);filter:blur(4px);transition:all .9s var(--ease-out-expo)}
+.char-grid.visible{opacity:1;transform:translateY(0);filter:blur(0)}
+.char-grid .portrait{aspect-ratio:3/4;border-radius:var(--radius-md);overflow:hidden;background:var(--paper-light);cursor:pointer;box-shadow:0 4px 24px rgba(0,0,0,.04),inset 0 1px 0 rgba(255,255,255,.6);transition:all .4s var(--ease-out-expo);position:relative}
+.char-grid .portrait:hover{box-shadow:0 8px 32px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.6);transform:translateY(-3px)}
+.char-grid .portrait img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ease-out-expo)}
+.char-grid .portrait:hover img{transform:scale(1.05)}
+.char-grid .portrait .hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:.55rem;color:var(--paper);background:rgba(26,26,26,.4);padding:4px 16px;border-radius:20px;letter-spacing:2px;opacity:0;transition:opacity .3s;white-space:nowrap;backdrop-filter:blur(4px)}
+.char-grid .portrait:hover .hint{opacity:1}
+.char-grid .bio .name{font-size:1.2rem;font-weight:400;letter-spacing:3px;margin-bottom:4px;color:var(--ink-black)}
+.char-grid .bio .role{font-size:.65rem;color:var(--accent-gold);letter-spacing:2px;margin-bottom:14px}
+.char-grid .bio .desc{font-size:.8rem;line-height:2;color:var(--ink-gray)}
+
+/* I N S T R U M E N T   R O W */
+.instrument-row{display:flex;gap:20px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+.instrument-item{width:130px;aspect-ratio:1;border-radius:var(--radius-md);overflow:hidden;background:var(--paper-light);cursor:pointer;transition:all .4s var(--ease-out-expo);position:relative;box-shadow:0 4px 20px rgba(0,0,0,.04),inset 0 1px 0 rgba(255,255,255,.6)}
+.instrument-item:hover{transform:translateY(-6px);box-shadow:0 12px 36px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.6)}
+.instrument-item img{width:100%;height:100%;object-fit:cover;display:block}
+.instrument-item .label{position:absolute;bottom:0;left:0;right:0;padding:10px 14px;background:linear-gradient(transparent,rgba(26,26,26,.75));color:var(--paper);font-size:.7rem;letter-spacing:1px;text-align:left}
+.instrument-item .label small{font-size:.5rem;opacity:.7;display:block;margin-top:2px}
+
+/* T I M E L I N E */
+.timeline{position:relative;padding:36px 0 10px;max-width:440px;margin:36px auto 0}
+.timeline::before{content:"";position:absolute;top:0;bottom:0;left:20px;width:1px;background:linear-gradient(to bottom,var(--su-gold),rgba(201,169,110,.2),var(--su-gold))}
+.tl-item{position:relative;padding:0 0 36px 52px;text-align:left;opacity:0;transform:translateX(-20px);filter:blur(3px);transition:all .7s var(--ease-out-expo)}
+.tl-item.visible{opacity:1;transform:translateX(0);filter:blur(0)}
+.tl-item .dot{position:absolute;left:14px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--su-gold);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--su-gold)}
+.tl-item .year{font-size:1rem;font-weight:600;color:#b87333;letter-spacing:2px}
+.tl-item .event{font-size:.8rem;color:var(--ink-gray);margin-top:4px;line-height:1.8}
+
+/* C R A F T   S T E P S */
+.craft-steps-v{display:flex;flex-direction:column;gap:14px;margin:32px auto;max-width:420px;opacity:0;transform:translateY(20px);filter:blur(3px);transition:all .7s var(--ease-out-expo)}
+.craft-steps-v.visible{opacity:1;transform:translateY(0);filter:blur(0)}
+.craft-step{display:flex;gap:16px;align-items:flex-start;padding:14px 18px;background:rgba(255,255,255,.5);border-radius:var(--radius-md);cursor:pointer;transition:all .3s var(--ease-out-expo);backdrop-filter:blur(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(0,0,0,.03)}
+.craft-step:hover{background:rgba(255,255,255,.8);transform:translateX(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 16px rgba(0,0,0,.06)}
+.craft-step .num{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;color:white;transition:transform .3s}
+.craft-step:nth-child(1) .num{background:var(--cd-red)}
+.craft-step:nth-child(2) .num{background:#d4a84b}
+.craft-step:nth-child(3) .num{background:#4a7a4a}
+.craft-step:nth-child(4) .num{background:#b87333}
+.craft-step:hover .num{transform:scale(1.1)}
+.craft-step .content{font-size:.78rem;line-height:1.8;color:var(--ink-gray)}
+.craft-step .content strong{color:var(--ink-dark)}
+
+/* C O L O R   P A L E T T E */
+.color-palette{display:flex;gap:14px;justify-content:center;margin:28px 0;flex-wrap:wrap}
+.color-swatch{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.4);box-shadow:0 2px 8px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.3);transition:all .3s var(--ease-out-expo);cursor:pointer;position:relative}
+.color-swatch:hover{transform:scale(1.2);border-color:rgba(255,255,255,.7)}
+.color-swatch .swatch-label{position:absolute;top:54px;left:50%;transform:translateX(-50%);font-size:.5rem;color:var(--ink-gray);letter-spacing:1px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.color-swatch:hover .swatch-label{opacity:1}
+
+/* P A T T E R N   S H O W C A S E */
+.pattern-showcase{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.pattern-item{background:rgba(255,255,255,.45);border-radius:var(--radius-md);padding:24px 16px;text-align:center;cursor:pointer;transition:all .4s var(--ease-out-expo);opacity:0;transform:translateY(20px);filter:blur(3px);backdrop-filter:blur(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(0,0,0,.03)}
+.pattern-item.visible{opacity:1;transform:translateY(0);filter:blur(0)}
+.pattern-item:hover{transform:translateY(-4px);background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 24px rgba(0,0,0,.06)}
+.pattern-item .icon-wrap{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;transition:transform .3s}
+.pattern-item:hover .icon-wrap{transform:scale(1.12)}
+.pattern-item .p-title{font-size:.85rem;font-weight:500;letter-spacing:1px;margin-bottom:4px}
+.pattern-item .p-desc{font-size:.7rem;color:var(--ink-gray);line-height:1.6}
+
+/* C O M P A R E   S L I D E R */
+.compare-slider{position:relative;width:100%;max-width:500px;aspect-ratio:16/9;margin:36px auto 0;border-radius:var(--radius-md);overflow:hidden;cursor:ew-resize;opacity:0;transform:translateY(24px);filter:blur(3px);transition:all .7s var(--ease-out-expo);box-shadow:0 4px 24px rgba(0,0,0,.04)}
+.compare-slider.visible{opacity:1;transform:translateY(0);filter:blur(0)}
+.compare-slider .before,.compare-slider .after{position:absolute;inset:0}
+.compare-slider .before img,.compare-slider .after img{width:100%;height:100%;object-fit:cover;display:block}
+.compare-slider .after{clip-path:inset(0 50% 0 0)}
+.compare-slider .handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--paper);transform:translateX(-50%);pointer-events:none;z-index:2;box-shadow:0 0 12px rgba(0,0,0,.15)}
+.compare-slider .handle::before{content:"\u2194";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;background:var(--paper);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--ink-dark);box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.compare-label{position:absolute;bottom:10px;z-index:3;font-size:.5rem;letter-spacing:2px;color:var(--paper);text-shadow:0 1px 6px rgba(0,0,0,.4);background:rgba(0,0,0,.2);padding:3px 12px;border-radius:10px;backdrop-filter:blur(4px)}
+.compare-label.l{left:10px}
+.compare-label.r{right:10px}
+
+/* E N D I N G */
+.ending-narration{text-align:center;font-size:clamp(1rem,2.8vw,1.4rem);line-height:2.6;color:var(--ink-dark);max-width:520px;margin:0 auto;opacity:0;transform:translateY(24px);filter:blur(3px);transition:all .9s var(--ease-out-expo)}
+.ending-narration.visible{opacity:1;transform:translateY(0);filter:blur(0)}
+.ending-narration .g{color:var(--su-gold)}
+.ending-narration .r{color:var(--cd-red)}
+.ending-narration .b{color:var(--gz-blue)}
+
+/* P O P U P */
+.popup-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .5s var(--ease-out-expo);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.popup-overlay.active{opacity:1;visibility:visible}
+.popup-overlay .popup-bg{position:absolute;inset:0;background:rgba(26,26,26,.3)}
+.popup-overlay .popup-card{position:relative;z-index:1;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;background:rgba(250,246,239,.96);border-radius:var(--radius-lg);padding:36px 28px 28px;box-shadow:0 24px 80px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.5);transform:translateY(30px) scale(.95);transition:transform .5s var(--ease-out-expo)}
+.popup-overlay.active .popup-card{transform:translateY(0) scale(1)}
+.popup-card .close-btn{position:absolute;top:14px;right:14px;width:30px;height:30px;border:none;background:rgba(0,0,0,.03);font-size:1.3rem;color:var(--ink-gray);cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.popup-card .close-btn:hover{background:rgba(0,0,0,.08);transform:rotate(90deg)}
+.popup-card .popup-label{font-size:.6rem;letter-spacing:3px;color:var(--accent-gold);margin-bottom:8px}
+.popup-card .popup-title{font-size:1.2rem;font-weight:400;letter-spacing:2px;margin-bottom:12px}
+.popup-card .popup-dialect{font-size:.85rem;line-height:2;color:var(--ink-dark);padding:14px;background:rgba(201,169,110,.08);border-left:2px solid var(--accent-gold);border-radius:0 4px 4px 0;margin-bottom:12px}
+.popup-card .popup-body{font-size:.8rem;line-height:2;color:var(--ink-gray)}
+.popup-card .popup-illus{width:100%;aspect-ratio:16/9;background:var(--paper);border-radius:var(--radius-sm);margin:14px 0 0;overflow:hidden}
+.popup-card .popup-illus img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* P O S T E R */
+.poster-box{max-width:380px;margin:36px auto;text-align:center}
+.poster-box canvas{width:100%;aspect-ratio:16/9;border-radius:var(--radius-sm);display:block;box-shadow:0 4px 24px rgba(0,0,0,.06)}
+.poster-controls{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+.poster-controls input,.poster-controls select{padding:6px 14px;font-family:inherit;font-size:.75rem;border:1px solid rgba(0,0,0,.08);border-radius:20px;background:var(--paper-light);outline:none}
+.poster-controls .btn{padding:6px 20px;font-family:inherit;font-size:.75rem;background:var(--ink-dark);color:var(--paper);border:none;border-radius:20px;cursor:pointer;letter-spacing:2px;transition:all .3s}
+.poster-controls .btn:hover{background:var(--ink-black)}
+
+/* S E C T I O N   B A C K G R O U N D S */
+#s1{background:var(--ink-black);min-height:100vh;justify-content:flex-end;padding-bottom:10vh}
+#s1 .bg-canvas{position:absolute;inset:0;z-index:0;opacity:.35}
+#s2{background:linear-gradient(180deg,var(--paper)0%,var(--paper-dark)50%,var(--paper)100%)}
+#s3{background:linear-gradient(180deg,#f5ede0 0%,#e8dcc8 50%,#f5ede0 100%)}
+#s4{background:linear-gradient(180deg,#f0e8dc 0%,#e0d4c0 50%,#f0e8dc 100%)}
+#s5{background:linear-gradient(180deg,#f0eae0 0%,#e8dcc8 50%,#f0eae0 100%)}
+
+/* H E R O */
+#s1 .opening-title{position:relative;z-index:2;text-align:center;max-width:600px}
+#s1 .opening-title .label{display:inline-block;font-size:.55rem;letter-spacing:6px;color:var(--accent-gold);border:1px solid rgba(201,169,110,.3);padding:5px 22px;margin-bottom:36px;opacity:0;animation:fadeUp 1s .5s forwards;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:30px}
+#s1 .opening-title h1{font-size:clamp(2.4rem,7vw,4rem);font-weight:200;color:var(--paper);letter-spacing:14px;line-height:1.3;opacity:0;animation:fadeUp 1.2s .8s forwards}
+#s1 .opening-title h1 em{font-style:normal;color:var(--accent-gold);font-weight:400}
+#s1 .opening-title .sub{margin-top:20px;font-size:.8rem;color:rgba(245,240,232,.45);letter-spacing:8px;opacity:0;animation:fadeUp 1s 1.4s forwards}
+#s1 .scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(245,240,232,.35);font-size:.55rem;letter-spacing:4px;opacity:0;animation:fadeUp 1s 2.2s forwards,bob 2.5s 3s infinite}
+.scroll-hint .scroll-dot{width:1px;height:28px;background:linear-gradient(to bottom,var(--accent-gold),transparent)}
+@keyframes bob{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(8px)}}
+
+/* F O O T E R */
+.footer{padding:36px 24px;text-align:center;color:var(--ink-gray);font-size:.65rem;line-height:2;background:var(--paper)}
+
+/* M U S I C   B U T T O N */
+.music-btn{position:fixed;bottom:24px;right:24px;z-index:99;width:44px;height:44px;border-radius:50%;background:var(--ink-dark);color:var(--paper);border:none;font-size:1.1rem;cursor:pointer;opacity:.85;transition:all .4s var(--ease-spring);box-shadow:0 4px 20px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center}
+.music-btn:hover{opacity:1;transform:scale(1.1);box-shadow:0 6px 28px rgba(0,0,0,.15)}
+.music-btn:active{transform:scale(.95)}
+.music-btn.playing{box-shadow:0 0 24px rgba(201,169,110,.3)}
+.music-tooltip{position:fixed;bottom:76px;right:24px;z-index:99;font-size:.55rem;color:var(--paper);background:rgba(26,26,26,.85);padding:6px 14px;border-radius:8px;white-space:nowrap;opacity:0;transform:translateY(8px);transition:all .4s var(--ease-out-expo);pointer-events:none;backdrop-filter:blur(8px)}
+.music-tooltip.show{opacity:1;transform:translateY(0)}
+
+/* R E S P O N S I V E */
+@media(max-width:640px){
+.top-bar{top:8px;height:44px;padding:0 4px;min-width:auto}
+.section-nav a{padding:3px 12px;font-size:.55rem;letter-spacing:1px}
+.section{padding:100px 16px 60px}
+.char-grid{grid-template-columns:1fr;max-width:260px;margin-left:auto;margin-right:auto}
+.instrument-item{width:110px}
+.pattern-showcase{grid-template-columns:1fr}
+.popup-card{padding:32px 20px 24px}
+.dialect-audio-btn{padding:4px 4px 4px 18px;font-size:.7rem}
+.dialect-audio-btn .wave-icon{width:30px;height:30px}
+.craft-step{padding:12px 14px}
+.music-btn{bottom:16px;right:16px;width:40px;height:40px}
+}
+</style>
+</head>
+<body>
+<div id="loader"><div class="loader-brush"></div><div class="loader-text">方言寻声·三城非遗纪</div></div>
+<header class="top-bar"><nav class="section-nav"><a href="#s2">苏州</a><a href="#s3">成都</a><a href="#s4">广州</a></nav></header>
+<div class="scroll-progress" id="scrollProgress"></div>
+<section class="section" id="s1"><canvas id="s1Canvas" class="bg-canvas"></canvas><div class="opening-title"><div class="label">方言 · 非遗 · 中国</div><h1>三城<em>寻声</em></h1><div class="sub">苏州评弹 · 成都漆器 · 广州广彩</div></div><div class="scroll-hint"><span>向下探索</span><div class="scroll-dot"></div></div></section>
+<section class="section" id="s2"><div class="section-inner"><div class="section-title"><div class="city-badge">苏州</div><div class="cn">苏州评弹</div><div class="en">SUZHOU PINGTAN</div><div class="region-divider"></div></div><div class="narration-text" data-observe>侬晓得伐，勒苏州平江路个深处，藏着一样快要断档个手艺。青石板路浪厢个脚步声淡了，巷子口头个评弹声却还勒海响。</div><button class="dialect-audio-btn" data-audio="suzhou" data-observe style="border-color:var(--su-gold);color:var(--su-gold)"><span class="wave-icon"><span></span><span></span><span></span><span></span></span>听吴语旁白</button><div class="scene-illus" data-observe><img src="images/su-scene.webp" alt="苏州平江路" loading="lazy"></div><div class="char-grid" data-observe><div class="portrait" data-popup="suPopup"><img src="images/su-portrait.webp" alt="周雪峰" loading="lazy"><div class="hint">点伊听伊讲</div></div><div class="bio"><div class="name">周雪峰</div><div class="role">苏州评弹团 · 国家一级演员</div><div class="desc">师从弹词名家，习《玉蜻蜓》《珍珠塔》等传统长篇。唱腔细腻，尤以琵琶弹奏见长。</div></div></div><div class="instrument-row"><div class="instrument-item" data-craft="pipa"><img src="images/pipa.webp" alt="琵琶" loading="lazy"><div class="label">琵琶<small>弹拨弦鸣</small></div></div><div class="instrument-item" data-craft="sanxian"><img src="images/sanxian.webp" alt="三弦" loading="lazy"><div class="label">三弦<small>弹拨弦鸣</small></div></div></div><div class="timeline"><div class="tl-item" data-observe style="transition-delay:0s"><div class="dot"></div><div class="year">明末清初</div><div class="event">评弹萌芽，说噱弹唱初具雏形。</div></div><div class="tl-item" data-observe style="transition-delay:.15s"><div class="dot"></div><div class="year">乾隆年间</div><div class="event">评弹进入兴盛期，名家辈出。</div></div><div class="tl-item" data-observe style="transition-delay:.3s"><div class="dot"></div><div class="year">2006</div><div class="event">苏州评弹入选国家级非遗名录。</div></div></div></div></section>
+<section class="section" id="s3"><div class="section-inner"><div class="section-title"><div class="city-badge" style="background:rgba(184,58,42,.1);color:var(--cd-red)">成都</div><div class="cn">成都漆器</div><div class="en">CHENGDU LACQUERWARE</div><div class="region-divider" style="background:var(--cd-red)"></div></div><div class="narration-text" data-observe>你晓不晓得噻，成都宽窄巷子后头，有一门手艺，闻起来香喷喷的，摸起来滑溜溜的，做起来——巴适得很。</div><button class="dialect-audio-btn" data-audio="chengdu" data-observe style="border-color:var(--cd-red);color:var(--cd-red)"><span class="wave-icon"><span></span><span></span><span></span><span></span></span>听川渝方言</button><div class="scene-illus" data-observe><img src="images/cd-scene.webp" alt="成都宽窄巷子" loading="lazy"></div><div class="char-grid" data-observe><div class="portrait" data-popup="cdPopup"><img src="images/cd-portrait.webp" alt="李清云" loading="lazy"><div class="hint">点他听他摆</div></div><div class="bio"><div class="name">李清云</div><div class="role">成都漆器厂 · 工艺美术大师</div><div class="desc">从事漆艺四十余年，精于雕填、描金等传统技法。他说：<strong>"漆器是时间的艺术，急不得。"</strong></div></div></div><div class="craft-steps-v" data-observe><div class="craft-step" data-craft-detail="1"><div class="num">1</div><div class="content"><strong>制胎</strong>——选用优质楠木，经裁切拼接定型，每刮一遍瓦灰须等干透。</div></div><div class="craft-step" data-craft-detail="2"><div class="num">2</div><div class="content"><strong>髹漆</strong>——天然大漆层层髹涂，少则十几道，多则数十道。</div></div><div class="craft-step" data-craft-detail="3"><div class="num">3</div><div class="content"><strong>装饰</strong>——雕填、描金、螺钿镶嵌——考验匠人审美与功力。</div></div><div class="craft-step" data-craft-detail="4"><div class="num">4</div><div class="content"><strong>推光</strong>——用老瓦片蘸油反复推擦，直至温润如玉。</div></div></div><div class="color-palette"><div class="color-swatch" style="background:#8b0000"><span class="swatch-label">中国红</span></div><div class="color-swatch" style="background:#d4a017"><span class="swatch-label">金色</span></div><div class="color-swatch" style="background:#2e4a2e"><span class="swatch-label">墨绿</span></div><div class="color-swatch" style="background:#4a2e2e"><span class="swatch-label">栗色</span></div><div class="color-swatch" style="background:#1a1a2e"><span class="swatch-label">藏蓝</span></div></div></div></section>
+<section class="section" id="s4"><div class="section-inner"><div class="section-title"><div class="city-badge" style="background:rgba(42,90,122,.1);color:var(--gz-blue)">广州</div><div class="cn">广州广彩</div><div class="en">GUANGZHOU CANTON PORCELAIN</div><div class="region-divider" style="background:var(--gz-blue)"></div></div><div class="narration-text" data-observe>你知唔知啊，广州嘅骑楼底下，有一种好靓好靓嘅瓷——叫作广彩。佢漂洋过海，去过欧洲皇宫，也返过寻常百姓家。</div><button class="dialect-audio-btn" data-audio="guangzhou" data-observe style="border-color:var(--gz-blue);color:var(--gz-blue)"><span class="wave-icon"><span></span><span></span><span></span><span></span></span>听粤语旁白</button><div class="scene-illus" data-observe><img src="images/gz-scene.webp" alt="广州骑楼" loading="lazy"></div><div class="char-grid" data-observe><div class="portrait" data-popup="gzPopup"><img src="images/gz-portrait.webp" alt="陈文敏" loading="lazy"><div class="hint">㩒佢聽佢講</div></div><div class="bio"><div class="name">陈文敏</div><div class="role">广彩非遗传承人 · 中国工艺美术大师</div><div class="desc">师从广彩名家，深耕彩绘五十载，独创"堆金拱玉"技法，让广彩在当代绽放新光彩。</div></div></div><div class="pattern-showcase"><div class="pattern-item" data-pattern="1" style="transition-delay:0s"><div class="icon-wrap">🏛️</div><div class="p-title">织金花卉</div><div class="p-desc">金线勾花，富贵荣华</div></div><div class="pattern-item" data-pattern="2" style="transition-delay:.1s"><div class="icon-wrap">🐉</div><div class="p-title">龙凤呈祥</div><div class="p-desc">描金填红，龙凤呈祥</div></div><div class="pattern-item" data-pattern="3" style="transition-delay:.2s"><div class="icon-wrap">⛵</div><div class="p-title">十三行</div><div class="p-desc">商馆入画，东西交融</div></div><div class="pattern-item" data-pattern="4" style="transition-delay:.3s"><div class="icon-wrap">🦋</div><div class="p-title">蝶恋花</div><div class="p-desc">蝴蝶恋花，岭南人家</div></div></div><div class="compare-slider" data-observe id="gzSlider"><div class="compare-label l">传统广彩 · 清晚期</div><div class="compare-label r">当代广彩 · 创新款</div><div class="before"><img src="images/gz-old.webp" alt="传统广彩" loading="lazy"></div><div class="after"><img src="images/gz-new.webp" alt="当代广彩" loading="lazy"></div><div class="handle"></div></div></div></section>
+<section class="section" id="s5"><div class="section-inner"><div class="ending-narration" data-observe><p>苏州评弹，<span class="g">柔中带劲</span>；</p><p>成都漆器，<span class="r">地地道道</span>；</p><p>广州广彩，<span class="b">好鬼靓</span>。</p><p style="margin-top:28px;font-size:clamp(.85rem,2.5vw,1.1rem);color:var(--ink-gray)">三座城市，三种方言，三样非遗。她们都在说：<strong>"我们还在。"</strong></p></div><div class="poster-box"><canvas id="posterCanvas"></canvas><div class="poster-controls"><input type="text" id="posterInput" value="三城寻声"><select id="dialectSelect"><option value="suzhou">苏州</option><option value="chengdu">成都</option><option value="guangzhou">广州</option></select><button class="btn" id="genPoster">生成</button></div></div></div></section>
+<audio id="bgmAudio" src="audio/bgm.mp3" preload="auto" loop></audio>
+<div class="music-tooltip" id="musicTooltip">点击播放背景音乐</div>
+<button class="music-btn" id="musicBtn">♫</button>
+<div class="popup-overlay" id="suPopup"><div class="popup-bg" data-close="suPopup"></div><div class="popup-card"><button class="close-btn" data-close="suPopup">&times;</button><div class="popup-label">吴语 · 艺</div><div class="popup-title">评弹 · 说噱弹唱</div><div class="popup-dialect">"大弦嘈嘈如急雨，小弦切切如私语。"<br>评弹琵琶定弦为C—G—c¹—g¹，音色温润清亮，最宜叙事抒情。</div><div class="popup-body"><p>琵琶在评弹中承担旋律铺陈与情感渲染之责。弹挑如金石相击，轮指若珠落玉盘。</p><p>三弦是评弹的"骨"，琵琶是"肉"。老一辈艺人讲："三弦响，书场亮；三弦哑，书场塌。"</p></div><div class="popup-illus"><img src="images/su-popup.webp" alt="评弹" loading="lazy"></div></div></div>
+<div class="popup-overlay" id="cdPopup"><div class="popup-bg" data-close="cdPopup"></div><div class="popup-card"><button class="close-btn" data-close="cdPopup">&times;</button><div class="popup-label">川渝 · 艺</div><div class="popup-title">漆器 · 时间的艺术</div><div class="popup-dialect">"一层漆，一层功。"<br>成都漆器选用天然大漆，每层厚薄均匀，在荫房中阴干。</div><div class="popup-body"><p>制胎：以优质楠木为材，经裁切定型，再用生漆调和瓦灰刮涂。</p><p>髹漆：每刮一遍必须等干透，反复三五次。</p><p>装饰：雕填、描金、螺钿镶嵌——考验匠人功力。</p><p>推光：用老瓦片蘸油反复推擦，直至温润如玉。</p></div><div class="popup-illus"><img src="images/cd-popup.webp" alt="漆器" loading="lazy"></div></div></div>
+<div class="popup-overlay" id="gzPopup"><div class="popup-bg" data-close="gzPopup"></div><div class="popup-card"><button class="close-btn" data-close="gzPopup">&times;</button><div class="popup-label">粤语 · 纹</div><div class="popup-title">广彩 · 丝路瓷韵</div><div class="popup-dialect">"金线勾花，富贵荣华。"<br>广彩以金水勾勒花卉轮廓，高温烧制后金光熠熠。</div><div class="popup-body"><p>织金花卉：多取牡丹、莲花等吉祥纹样，寓意富贵平安。</p><p>龙凤呈祥：龙腾云海，凤舞九天，尽显皇家气派。</p><p>十三行：以商馆区为画面主体，记录海上丝路繁荣。</p><p>蝶恋花：蝴蝶翩跹于花丛之间，是广府人对自然之美的热爱。</p></div><div class="popup-illus"><img src="images/gz-popup.webp" alt="广彩" loading="lazy"></div></div></div>
+<div class="footer"><small>方言寻声 · 三城非遗纪 — H5新闻实验作品<br>方言文化传播 · 非遗传承创新<br>2026</small></div>
+<script>
+(function(){'use strict';
+function hideLoader(){var e=document.getElementById('loader');if(e)e.classList.add('hidden')}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(hideLoader,1600)});
+window.addEventListener('load',function(){setTimeout(hideLoader,2000)});
+setTimeout(hideLoader,4000);
+function initCanvas(id,fn){var c=document.getElementById(id);if(!c)return;function r(){var p=c.parentElement,rect=p.getBoundingClientRect(),w=rect.width||300,h=rect.height||p.getAttribute('data-h')||(w*9/16);if(typeof h=='string')h=parseFloat(h);var dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';var ctx=c.getContext('2d');ctx.scale(dpr,dpr);fn(ctx,w,h)}r();var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(r,300)})}
+initCanvas('s1Canvas',function(ctx,w,h){var pts=[];var mx=w/2,my=h/2;var n=Math.min(60,Math.floor(w*h/12000));for(var i=0;i<n;i++){var l=i%3;pts.push({x:Math.random()*w,y:Math.random()*h,r:1+Math.random()*(l==0?8:l==1?5:3),vx:(Math.random()-.5)*(l==0?.08:l==1?.15:.25),vy:-.04-Math.random()*(l==0?.06:l==1?.1:.15),a:.02+Math.random()*(l==0?.06:l==1?.08:.1),l:l})}function d(){ctx.clearRect(0,0,w,h);for(var i=0;i<pts.length;i++){var o=pts[i];if(o.l===0){ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);var g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*2);g.addColorStop(0,'rgba(201,169,110,'+o.a+')');g.addColorStop(1,'rgba(201,169,110,0)');ctx.fillStyle=g;ctx.fill()}ctx.beginPath();ctx.arc(o.x,o.y,o.r*(o.l===0?1:o.l===1?.7:.4),0,Math.PI*2);ctx.fillStyle='rgba(201,169,110,'+o.a+')';ctx.fill();var dx=mx-o.x,dy=my-o.y;var dist=Math.sqrt(dx*dx+dy*dy);if(dist<200){o.x-=dx/dist*.3;o.y-=dy/dist*.3}o.x+=o.vx;o.y+=o.vy;if(o.y<-20){o.y=h+20;o.x=Math.random()*w}if(o.x<-20)o.x=w+20;if(o.x>w+20)o.x=-20}requestAnimationFrame(d)}d()});document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY});document.addEventListener('touchmove',function(e){if(e.touches.length){mx=e.touches[0].clientX;my=e.touches[0].clientY}});
+var synth=window.speechSynthesis;var curUtter=null;var curBtn=null;
+var texts={suzhou:'侬晓得伐，勒苏州平江路个深处，藏着一样快要断档个手艺。青石板路浪厢个脚步声淡了，巷子口头个评弹声却还勒海响。',chengdu:'你晓不晓得噻，成都宽窄巷子后头，有一门手艺，闻起来香喷喷的，摸起来滑溜溜的，做起来——巴适得很。',guangzhou:'你知唔知啊，广州嘅骑楼底下，有一种好靓好靓嘅瓷——叫作广彩。佢漂洋过海，去过欧洲皇宫，也返过寻常百姓家。'};
+document.querySelectorAll('[data-audio]').forEach(function(btn){btn.addEventListener('click',function(){var city=btn.getAttribute('data-audio');var lb=btn.querySelector('.label');if(curBtn&&curBtn!==btn){synth.cancel();curBtn.classList.remove('playing');curBtn.classList.add('paused');curBtn.querySelector('.label').textContent='\u25b6 \u542c'+(city==='suzhou'?'\u5434\u8bed\u65c1\u767d':city==='chengdu'?'\u5ddd\u6e1d\u65b9\u8a00':'\u7ca4\u8bed\u65c1\u767d')}if(synth.speaking&&curBtn===btn){synth.cancel();btn.classList.remove('playing');btn.classList.add('paused');lb.textContent='\u25b6 \u542c'+(city==='suzhou'?'\u5434\u8bed\u65c1\u767d':city==='chengdu'?'\u5ddd\u6e1d\u65b9\u8a00':'\u7ca4\u8bed\u65c1\u767d');curBtn=null;return}var t=texts[city];if(!t)return;curUtter=new SpeechSynthesisUtterance(t);curUtter.lang='zh-CN';curUtter.rate=.82;curUtter.pitch=1;var voices=synth.getVoices();var zv=voices.find(function(v){return v.lang.startsWith('zh')});if(zv)curUtter.voice=zv;curUtter.onstart=function(){btn.classList.add('playing');btn.classList.remove('paused');lb.textContent='\u23f8 \u6682\u505c'};curUtter.onend=function(){btn.classList.remove('playing');btn.classList.add('paused');lb.textContent='\u25b6 \u542c'+(city==='suzhou'?'\u5434\u8bed\u65c1\u767d':city==='chengdu'?'\u5ddd\u6e1d\u65b9\u8a00':'\u7ca4\u8bed\u65c1\u767d');curBtn=null};curUtter.onerror=function(){btn.classList.remove('playing');btn.classList.add('paused');lb.textContent='\u25b6 \u542c'+(city==='suzhou'?'\u5434\u8bed\u65c1\u767d':city==='chengdu'?'\u5ddd\u6e1d\u65b9\u8a00':'\u7ca4\u8bed\u65c1\u767d');curBtn=null};curBtn=btn;synth.speak(curUtter)})});if(synth){synth.getVoices();synth.onvoiceschanged=function(){synth.getVoices()}}
+var obs=new IntersectionObserver(function(e){e.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.18});document.querySelectorAll('[data-observe]').forEach(function(e){obs.observe(e)})
+window.addEventListener('scroll',function(){var s=window.scrollY;var d=document.documentElement.scrollHeight-window.innerHeight;if(d>0)document.getElementById('scrollProgress').style.width=(s/d*100)+'%'});
+var posterC=document.getElementById('posterCanvas');var posterCtx=posterC.getContext('2d');
+function drawPoster(text,key){var r=posterC.parentElement.getBoundingClientRect();var w=r.width||300;var h=r.height||(w*16/9);var dpr=window.devicePixelRatio||1;posterC.width=w*dpr;posterC.height=h*dpr;posterC.style.width=w+'px';posterC.style.height=h+'px';posterCtx.scale(dpr,dpr);var cols={suzhou:{bg:['#1a1a2e','#2a2a1a','#0a0a0a'],accent:'#c9a96e',label:'WU-SUZHOU',quote:'"ROU ZHONG DAI JIN"'},chengdu:{bg:['#1a1a1a','#2a1a0a','#0a0a0a'],accent:'#b83a2a',label:'CHUAN-CHENGDU',quote:'"BA SHI DE HEN"'},guangzhou:{bg:['#1a1a2e','#1a2a3a','#0a0a1a'],accent:'#2a5a7a',label:'YUE-GUANGZHOU',quote:'"HAO GUI LIANG"'}};var c=cols[key]||cols.suzhou;var g=posterCtx.createLinearGradient(0,0,0,h);g.addColorStop(0,c.bg[0]);g.addColorStop(.4,c.bg[1]);g.addColorStop(1,c.bg[2]);posterCtx.fillStyle=g;posterCtx.fillRect(0,0,w,h);posterCtx.strokeStyle='rgba(201,169,110,.4)';posterCtx.lineWidth=1.5;posterCtx.strokeRect(10,10,w-20,h-20);posterCtx.fillStyle=c.accent;posterCtx.font='bold '+Math.min(w*.085,30)+'px serif';posterCtx.textAlign='center';posterCtx.textBaseline='middle';posterCtx.fillText(text||'SANCHENG-XUNSHENG',w/2,h*.15);posterCtx.fillStyle='rgba(245,240,232,.5)';posterCtx.font=Math.min(w*.04,14)+'px serif';posterCtx.fillText(c.label,w/2,h*.26);posterCtx.fillStyle='rgba(245,240,232,.75)';posterCtx.font=Math.min(w*.048,16)+'px serif';posterCtx.fillText(c.quote,w/2,h*.55);posterCtx.fillStyle='rgba(245,240,232,.25)';posterCtx.font=Math.min(w*.032,11)+'px serif';posterCtx.fillText('FANGYAN-XUNSHENG',w/2,h*.85);posterCtx.fillStyle='rgba(245,240,232,.15)';posterCtx.font=Math.min(w*.028,9)+'px sans-serif';posterCtx.fillText('2026',w/2,h*.92)}
+document.getElementById('genPoster').addEventListener('click',function(){var t=document.getElementById('posterInput').value||'SANCHENG-XUNSHENG';var d=document.getElementById('dialectSelect').value;drawPoster(t,d)});setTimeout(function(){drawPoster('SANCHENG-XUNSHENG','suzhou')},600);
+(function(){var b=document.getElementById('bgmAudio');var n=document.getElementById('musicBtn');var t=document.getElementById('musicTooltip');if(!b||!n)return;var p=false;n.addEventListener('click',function(){if(p){b.pause();n.classList.remove('playing');p=false;t.textContent='\u70b9\u51fb\u64ad\u653e\u80cc\u666f\u97f3\u4e50';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000)}else{b.play().then(function(){n.classList.add('playing');p=true;t.textContent='\u266b \u6b63\u5728\u64ad\u653e\u00b7\u987b\u5c3d\u6b22';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3000)}).catch(function(e){t.textContent='\u64ad\u653e\u5931\u8d25\uff0c\u8bf7\u5148\u4e0e\u9875\u9762\u4ea4\u4e92';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)})}});setTimeout(function(){t.classList.add('show');setTimeout(function(){t.classList.remove('show')},4000)},3000)})();
+var navLinks=document.querySelectorAll('.section-nav a');var sections=[];navLinks.forEach(function(a){var h=a.getAttribute('href');if(h)sections.push(document.querySelector(h))});window.addEventListener('scroll',function(){var y=window.scrollY+100;var i=-1;sections.forEach(function(s,j){if(s&&s.offsetTop<=y)i=j});navLinks.forEach(function(a,j){a.classList.toggle('active',j===i)})});
+document.querySelectorAll('[data-popup]').forEach(function(e){e.addEventListener('click',function(){var id=e.getAttribute('data-popup');var p=document.getElementById(id);if(p){p.classList.add('active');document.body.style.overflow='hidden'}})})
+document.querySelectorAll('[data-close]').forEach(function(e){e.addEventListener('click',function(){var id=e.getAttribute('data-close');var p=document.getElementById(id);if(p){p.classList.remove('active');document.body.style.overflow=''}})})
+document.querySelectorAll('[data-craft]').forEach(function(e){e.addEventListener('click',function(){var p=document.getElementById('suPopup');if(p){p.classList.add('active');document.body.style.overflow='hidden'}})});document.querySelectorAll('[data-craft-detail]').forEach(function(e){e.addEventListener('click',function(){var p=document.getElementById('cdPopup');if(p){p.classList.add('active');document.body.style.overflow='hidden'}})});document.querySelectorAll('[data-pattern]').forEach(function(e){e.addEventListener('click',function(){var p=document.getElementById('gzPopup');if(p){p.classList.add('active');document.body.style.overflow='hidden'}})})
+var sliderEl=document.getElementById('gzSlider');var afterEl=sliderEl?sliderEl.querySelector('.after'):null;var handleEl=sliderEl?sliderEl.querySelector('.handle'):null;var isDrag=false;if(sliderEl){sliderEl.addEventListener('mousedown',function(e){isDrag=true;mv(e)});document.addEventListener('mousemove',function(e){if(isDrag)mv(e)});document.addEventListener('mouseup',function(){isDrag=false});sliderEl.addEventListener('touchstart',function(e){isDrag=true;mv(e.touches[0])});document.addEventListener('touchmove',function(e){if(isDrag)mv(e.touches[0])});document.addEventListener('touchend',function(){isDrag=false})}function mv(e){var r=sliderEl.getBoundingClientRect();var x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));afterEl.style.clipPath='inset(0 '+(100-x*100)+'% 0 0)';handleEl.style.left=(x*100)+'%'}
+})();
+
+
+
+;var pImgs=document.querySelectorAll('.scene-illus');if(pImgs.length){window.addEventListener('scroll',function(){var sy=window.scrollY;for(var i=0;i<pImgs.length;i++){var r=pImgs[i].getBoundingClientRect();if(r.top<window.innerHeight&&r.bottom>0){var p=(r.top+60)/(window.innerHeight);pImgs[i].querySelector('img').style.transform='translateY('+(p*-12)+'px)'}}},{passive:true})}
+
+</script></body></html>
